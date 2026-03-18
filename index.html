@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Director Governance Platform - Azure Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .container {
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 16px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            max-width: 600px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(71, 85, 105, 0.4);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+        
+        .architecture {
+            font-size: 0.875rem;
+            color: #10b981;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .login-section {
+            background: rgba(71, 85, 105, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+        
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+        
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        label {
+            font-size: 0.875rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+        
+        input {
+            padding: 0.75rem 1rem;
+            border: 1px solid rgba(71, 85, 105, 0.6);
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.7);
+            color: #f8fafc;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            background: rgba(15, 23, 42, 0.9);
+        }
+        
+        .btn {
+            padding: 0.875rem 1.5rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: rgba(71, 85, 105, 0.6);
+            border: 1px solid rgba(71, 85, 105, 0.8);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(71, 85, 105, 0.8);
+            box-shadow: 0 10px 20px rgba(71, 85, 105, 0.3);
+        }
+        
+        .result {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        
+        .success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+        
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+        
+        .info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+        }
+        
+        .demo-credentials {
+            background: rgba(71, 85, 105, 0.15);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+        
+        .demo-title {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .cred {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .cred-label {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+        
+        .cred-value {
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            background: rgba(71, 85, 105, 0.3);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .cred-value:hover {
+            background: rgba(71, 85, 105, 0.5);
+        }
+        
+        .integration-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .integration-title {
+            font-size: 0.875rem;
+            color: #3b82f6;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .integration-details {
+            font-size: 0.75rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 2rem;
+        }
+        
+        .feature {
+            background: rgba(71, 85, 105, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .feature:hover {
+            background: rgba(71, 85, 105, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 0.25rem;
+        }
+        
+        .feature-desc {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 640px) {
+            .container { padding: 2rem 1.5rem; }
+            .features { grid-template-columns: 1fr; }
+            .logo { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🏦 Director Governance Platform</div>
+            <div class="subtitle">Complete Azure Cloud Solution</div>
+            <div class="architecture">
+                <span class="status-indicator"></span>
+                🏗️ Archie-Designed • Switzerland North
+            </div>
+        </div>
+        
+        <div class="login-section">
+            <div class="section-title">Azure Authentication Test</div>
+            
+            <div class="demo-credentials">
+                <div class="demo-title">Demo Credentials</div>
+                <div class="cred">
+                    <span class="cred-label">Director Access:</span>
+                    <span class="cred-value" onclick="fillLogin('director', 'director123')">director / director123</span>
+                </div>
+                <div class="cred">
+                    <span class="cred-label">Client Access:</span>
+                    <span class="cred-value" onclick="fillLogin('client', 'demo123')">client / demo123</span>
+                </div>
+            </div>
+            
+            <form class="form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" value="director" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" value="director123" required>
+                </div>
+                
+                <button type="submit" class="btn" id="loginBtn">
+                    🔐 Authenticate via Azure
+                </button>
+            </form>
+            
+            <div id="result"></div>
+        </div>
+        
+        <div class="features">
+            <div class="feature" onclick="window.open('https://app-director-governance.azurewebsites.net', '_blank')">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">Backend API</div>
+                <div class="feature-desc">Direct access to Archie's Azure backend</div>
+            </div>
+            
+            <div class="feature" onclick="window.open('https://agreeable-rock-0a2299503-preview.westeurope.6.azurestaticapps.net', '_blank')">
+                <div class="feature-icon">🎨</div>
+                <div class="feature-title">Professional UI</div>
+                <div class="feature-desc">Complete frontend interface</div>
+            </div>
+            
+            <div class="feature" onclick="testDashboard()">
+                <div class="feature-icon">📊</div>
+                <div class="feature-title">Dashboard API</div>
+                <div class="feature-desc">Live compliance data</div>
+            </div>
+            
+            <div class="feature" onclick="testChatbot()">
+                <div class="feature-icon">🤖</div>
+                <div class="feature-title">AI Assistant</div>
+                <div class="feature-desc">Swiss-compliant guidance</div>
+            </div>
+        </div>
+        
+        <div class="integration-info">
+            <div class="integration-title">
+                ✅ Complete Integration Ready
+            </div>
+            <div class="integration-details">
+                Frontend + Backend: Connected via Archie's Azure architecture<br>
+                Region: Switzerland North | Security: Bank-grade | Compliance: Swiss DPA + GDPR
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://app-director-governance.azurewebsites.net';
+        
+        function fillLogin(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+        }
+        
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Show loading state
+            loginBtn.disabled = true;
+            loginBtn.textContent = '🔄 Connecting to Azure...';
+            resultDiv.innerHTML = '<div class="info">Authenticating via Archie\'s Azure Switzerland North backend...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Azure Authentication Successful!</strong><br><br>
+                            <strong>User:</strong> ${data.user.username} (${data.user.role})<br>
+                            <strong>Token:</strong> ${data.token.substring(0, 25)}...<br>
+                            <strong>Platform:</strong> ${data.platform?.service || data.architecture || 'Azure Linux'}<br>
+                            <strong>Region:</strong> ${data.platform?.region || data.region}<br><br>
+                            <em>🏗️ ${data.message}</em><br><br>
+                            <button class="btn btn-secondary" onclick="showDashboard()">📊 View Dashboard</button>
+                        </div>
+                    `;
+                    
+                    // Store token for other requests
+                    window.authToken = data.token;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Authentication Failed</strong><br><br>
+                            <strong>Error:</strong> ${data.error}<br>
+                            <strong>Available Credentials:</strong><br>
+                            ${Array.isArray(data.demo_credentials) ? data.demo_credentials.join('<br>') : 'director/director123 or client/demo123'}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Connection Error</strong><br><br>
+                        <strong>Details:</strong> ${error.message}<br>
+                        <strong>Backend URL:</strong> ${API_BASE_URL}<br>
+                        <strong>Status:</strong> Backend may be starting up or temporarily unavailable
+                    </div>
+                `;
+            }
+            
+            // Reset button
+            loginBtn.disabled = false;
+            loginBtn.textContent = '🔐 Authenticate via Azure';
+        }
+        
+        async function testDashboard() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/dashboard`);
+                const data = await response.json();
+                
+                document.getElementById('result').innerHTML = `
+                    <div class="success">
+                        <strong>📊 Dashboard Data Retrieved</strong><br><br>
+                        <strong>Funds Monitored:</strong> ${data.summary?.funds_monitored || 'N/A'}<br>
+                        <strong>Open Actions:</strong> ${data.summary?.open_actions || 'N/A'}<br>
+                        <strong>Compliance Health:</strong> ${data.summary?.compliance_health || 'N/A'}<br>
+                        <strong>Security:</strong> ${data.swiss_compliance?.security_level || 'Bank-grade'}<br>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <div class="error">
+                        <strong>❌ Dashboard Test Failed:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testChatbot() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/chatbot`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'Hello, test compliance status', session_id: 'demo-' + Date.now() })
+                });
+                const data = await response.json();
+                
+                document.getElementById('result').innerHTML = `
+                    <div class="success">
+                        <strong>🤖 AI Assistant Response</strong><br><br>
+                        <div style="background: rgba(71, 85, 105, 0.3); padding: 1rem; border-radius: 6px; margin-top: 0.5rem;">
+                            ${data.response?.substring(0, 200) || 'AI assistant active'}...
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <div class="error">
+                        <strong>❌ Chatbot Test Failed:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        function showDashboard() {
+            window.open('https://agreeable-rock-0a2299503-preview.westeurope.6.azurestaticapps.net', '_blank');
+        }
+        
+        // Test backend health on page load
+        window.onload = async function() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                console.log('✅ Backend health check successful:', data);
+                
+                // Update status indicator
+                document.querySelector('.architecture').innerHTML = `
+                    <span class="status-indicator"></span>
+                    🏗️ Archie-Designed • Switzerland North • ✅ Online
+                `;
+            } catch (error) {
+                console.log('⚠️ Backend health check failed:', error);
+                document.querySelector('.architecture').innerHTML = `
+                    <span class="status-indicator" style="background: #ef4444;"></span>
+                    🏗️ Archie-Designed • Switzerland North • ⚠️ Starting...
+                `;
+            }
+        };
+    </script>
+</body>
+</html>
